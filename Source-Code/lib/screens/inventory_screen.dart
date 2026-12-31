@@ -513,7 +513,7 @@ class _EquipmentCard extends StatelessWidget {
                   children: [
                     _InfoPill(
                       icon: Icons.inventory_2_outlined,
-                      label: 'Available: ${item.qty}',
+                      label: '${item.qty} available',
                       color: statusColor,
                     ),
                     _InfoPill(
