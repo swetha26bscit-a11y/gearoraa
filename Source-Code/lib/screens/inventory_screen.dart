@@ -423,15 +423,48 @@ class _EquipmentCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              width: 72,
+              height: 72,
               color: AppColors.bgSurface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
+              child: Image.network(
+                item.imageUrl,
+                width: 72,
+                height: 72,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: AppColors.bgSurface,
+                      border: Border.all(color: AppColors.border),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(_categoryIcon, color: AppColors.orange, size: 28),
+                  );
+                },
+                loadingBuilder: (context, child, loadingProgress) {
+                  if (loadingProgress == null) return child;
+                  return Container(
+                    width: 72,
+                    height: 72,
+                    color: AppColors.bgSurface,
+                    alignment: Alignment.center,
+                    child: const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.orange,
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
-            child: Icon(_categoryIcon, color: AppColors.orange, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -466,20 +499,21 @@ class _EquipmentCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Row(
+                Wrap(
+                  spacing: 10,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     _InfoPill(
                       icon: Icons.inventory_2_outlined,
-                      label: 'Qty: ${item.qty}',
+                      label: 'Available: ${item.qty}',
                       color: statusColor,
                     ),
-                    const SizedBox(width: 8),
                     _InfoPill(
                       icon: Icons.sell_outlined,
-                      label: '\$${item.price.toStringAsFixed(2)}',
+                      label: 'Price: \$${item.price.toStringAsFixed(2)}',
                       color: AppColors.orangeSoft,
                     ),
-                    const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
