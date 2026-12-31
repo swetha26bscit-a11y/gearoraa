@@ -14,9 +14,9 @@ class AppColors {
   static const Color textSecondary = Color(0xFF9FB3D1);
   static const Color textMuted = Color(0xFF6F86AA);
 
-  static const Color inStock = Color(0xFF22C55E);
-  static const Color lowStock = Color(0xFFF59E0B);
-  static const Color outOfStock = Color(0xFFEF4444);
+  static const Color inStock = Color(0xFF22C55E); // green
+  static const Color lowStock = Color(0xFFF97316); // orange
+  static const Color outOfStock = Color(0xFFEF4444); // red
 }
 
 class AppTheme {
