@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/inventory_data.dart';
 import '../models/equipment.dart';
+import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
 import 'item_detail_screen.dart';
 
@@ -639,6 +640,25 @@ class _EquipmentCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     _StatusBadge(label: item.statusLabel, color: statusColor),
+                    const SizedBox(width: 4),
+                    ValueListenableBuilder<Set<int>>(
+                      valueListenable: FavoritesService.favorites,
+                      builder: (context, favs, _) {
+                        final isFav = favs.contains(item.id);
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () => FavoritesService.toggle(item.id),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4),
+                            child: Icon(
+                              isFav ? Icons.favorite : Icons.favorite_border,
+                              color: isFav ? const Color(0xFFEF4444) : AppColors.textMuted,
+                              size: 20,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ],
                 ),
                 const SizedBox(height: 6),

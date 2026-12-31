@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/inventory_data.dart';
 import '../models/equipment.dart';
+import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
 
 class ItemDetailScreen extends StatelessWidget {
@@ -59,6 +60,23 @@ class ItemDetailScreen extends StatelessWidget {
           'Item Details',
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
+        actions: [
+          ValueListenableBuilder<Set<int>>(
+            valueListenable: FavoritesService.favorites,
+            builder: (context, favs, _) {
+              final isFav = favs.contains(item.id);
+              return IconButton(
+                onPressed: () => FavoritesService.toggle(item.id),
+                icon: Icon(
+                  isFav ? Icons.favorite : Icons.favorite_border,
+                  color: isFav ? const Color(0xFFEF4444) : AppColors.textSecondary,
+                ),
+                tooltip: isFav ? 'Remove from wishlist' : 'Add to wishlist',
+              );
+            },
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -375,23 +393,55 @@ class _RelatedItemCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
-              child: Image.network(
-                item.imageUrl,
-                height: 100,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(14)),
+                  child: Image.network(
+                    item.imageUrl,
                     height: 100,
-                    color: AppColors.bgSurface,
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.image_not_supported_outlined,
-                        color: AppColors.textMuted),
-                  );
-                },
-              ),
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        height: 100,
+                        color: AppColors.bgSurface,
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.image_not_supported_outlined,
+                            color: AppColors.textMuted),
+                      );
+                    },
+                  ),
+                ),
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: ValueListenableBuilder<Set<int>>(
+                    valueListenable: FavoritesService.favorites,
+                    builder: (context, favs, _) {
+                      final isFav = favs.contains(item.id);
+                      return GestureDetector(
+                        onTap: () => FavoritesService.toggle(item.id),
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.35),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isFav ? Icons.favorite : Icons.favorite_border,
+                            color: isFav
+                                ? const Color(0xFFEF4444)
+                                : Colors.white,
+                            size: 16,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
             Padding(
               padding: const EdgeInsets.all(10),
