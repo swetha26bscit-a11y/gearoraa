@@ -8,7 +8,7 @@ class InventoryData {
     'Cricket',
     'Tennis',
     'Badminton',
-    'Fitness',
+    'Gym',
     'Swimming',
   ];
 
@@ -117,7 +117,7 @@ class InventoryData {
       id: 11,
       name: 'Hex Rubber Dumbbell (10 kg)',
       sku: 'FT-604',
-      category: 'Fitness',
+      category: 'Gym',
       brand: 'Rogue',
       location: 'Aisle F-1',
       qty: 16,
@@ -127,7 +127,7 @@ class InventoryData {
       id: 12,
       name: 'Anti-Slip Yoga Mat (6 mm)',
       sku: 'FT-615',
-      category: 'Fitness',
+      category: 'Gym',
       brand: 'Decathlon',
       location: 'Aisle F-3',
       qty: 0,

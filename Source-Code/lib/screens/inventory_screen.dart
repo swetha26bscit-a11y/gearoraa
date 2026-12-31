@@ -1,0 +1,565 @@
+import 'package:flutter/material.dart';
+
+import '../data/inventory_data.dart';
+import '../models/equipment.dart';
+import '../theme/app_theme.dart';
+
+class InventoryScreen extends StatefulWidget {
+  final String initialCategory;
+
+  const InventoryScreen({super.key, this.initialCategory = 'All'});
+  
+
+  @override
+  State<InventoryScreen> createState() => _InventoryScreenState();
+}
+
+class _InventoryScreenState extends State<InventoryScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  String _selectedCategory = 'All';
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCategory.isNotEmpty) {
+      _selectedCategory = widget.initialCategory;
+    }
+  }
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Equipment> get _filteredItems {
+    final q = _query.trim().toLowerCase();
+    return InventoryData.items.where((item) {
+      final matchesCategory =
+          _selectedCategory == 'All' || item.category == _selectedCategory;
+      final matchesQuery = q.isEmpty ||
+          item.name.toLowerCase().contains(q) ||
+          item.sku.toLowerCase().contains(q) ||
+          item.brand.toLowerCase().contains(q) ||
+          item.category.toLowerCase().contains(q) ||
+          item.location.toLowerCase().contains(q);
+      return matchesCategory && matchesQuery;
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _filteredItems;
+    final total = InventoryData.items.length;
+    final inStock =
+        InventoryData.items.where((e) => e.status == StockStatus.inStock).length;
+    final lowStock =
+        InventoryData.items.where((e) => e.status == StockStatus.lowStock).length;
+    final outOfStock = InventoryData.items
+        .where((e) => e.status == StockStatus.outOfStock)
+        .length;
+
+    return Scaffold(
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildHeader(),
+                    const SizedBox(height: 18),
+                    _buildSearchBar(),
+                    const SizedBox(height: 16),
+                    _buildStatsRow(total, inStock, lowStock, outOfStock),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'Categories',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(child: _buildCategoryChips()),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Equipment Stock',
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      '${items.length} item${items.length == 1 ? '' : 's'}',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (items.isEmpty)
+              SliverToBoxAdapter(child: _buildEmptyState())
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                sliver: SliverList.separated(
+                  itemCount: items.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    return _EquipmentCard(item: items[index]);
+                  },
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader() {
+    final canPop = Navigator.of(context).canPop();
+    return Row(
+      children: [
+        if (canPop) ...[
+          IconButton(
+            onPressed: () => Navigator.of(context).pop(),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                color: AppColors.textPrimary, size: 20),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.bgSurface,
+              side: const BorderSide(color: AppColors.border),
+              padding: const EdgeInsets.all(10),
+            ),
+          ),
+          const SizedBox(width: 10),
+        ],
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.orange, Color(0xFFEA580C)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x44F97316),
+                blurRadius: 18,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: const Icon(Icons.sports_soccer, color: Colors.white, size: 26),
+        ),
+        const SizedBox(width: 12),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Gearora',
+                style: TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
+              SizedBox(height: 2),
+              Text(
+                'Sports Equipment Stock Checker',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          decoration: BoxDecoration(
+            color: AppColors.bgSurface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.inventory_2_outlined, color: AppColors.orange, size: 16),
+              SizedBox(width: 6),
+              Text(
+                'Live Stock',
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSearchBar() {
+    return TextField(
+      controller: _searchController,
+      onChanged: (value) => setState(() => _query = value),
+      style: const TextStyle(color: AppColors.textPrimary),
+      decoration: InputDecoration(
+        hintText: 'Search by name, SKU, brand, location...',
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _query.isNotEmpty
+            ? IconButton(
+                onPressed: () {
+                  _searchController.clear();
+                  setState(() => _query = '');
+                },
+                icon: const Icon(Icons.close, color: AppColors.textMuted),
+              )
+            : null,
+      ),
+    );
+  }
+
+  Widget _buildStatsRow(int total, int inStock, int lowStock, int outOfStock) {
+    return Row(
+      children: [
+        Expanded(child: _StatCard(label: 'Total', value: '$total', color: AppColors.orange)),
+        const SizedBox(width: 10),
+        Expanded(child: _StatCard(label: 'In Stock', value: '$inStock', color: AppColors.inStock)),
+        const SizedBox(width: 10),
+        Expanded(child: _StatCard(label: 'Low', value: '$lowStock', color: AppColors.lowStock)),
+        const SizedBox(width: 10),
+        Expanded(child: _StatCard(label: 'Out', value: '$outOfStock', color: AppColors.outOfStock)),
+      ],
+    );
+  }
+
+  Widget _buildCategoryChips() {
+    return SizedBox(
+      height: 42,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        scrollDirection: Axis.horizontal,
+        itemCount: InventoryData.categories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final category = InventoryData.categories[index];
+          final selected = category == _selectedCategory;
+          return ChoiceChip(
+            label: Text(category),
+            selected: selected,
+            onSelected: (_) => setState(() => _selectedCategory = category),
+            labelStyle: TextStyle(
+              color: selected ? Colors.white : AppColors.textSecondary,
+              fontWeight: FontWeight.w700,
+              fontSize: 12,
+            ),
+            backgroundColor: AppColors.bgSurface,
+            selectedColor: AppColors.orange,
+            side: BorderSide(color: selected ? AppColors.orange : AppColors.border),
+            showCheckmark: false,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
+      child: Container(
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          color: AppColors.bgCard,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: const Column(
+          children: [
+            Icon(Icons.search_off_rounded, color: AppColors.textMuted, size: 44),
+            SizedBox(height: 12),
+            Text(
+              'No equipment found',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            SizedBox(height: 6),
+            Text(
+              'Try a different search term or category.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+      decoration: BoxDecoration(
+        color: AppColors.bgCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EquipmentCard extends StatelessWidget {
+  final Equipment item;
+
+  const _EquipmentCard({required this.item});
+
+  Color get _statusColor {
+    switch (item.status) {
+      case StockStatus.inStock:
+        return AppColors.inStock;
+      case StockStatus.lowStock:
+        return AppColors.lowStock;
+      case StockStatus.outOfStock:
+        return AppColors.outOfStock;
+    }
+  }
+
+  IconData get _categoryIcon {
+    switch (item.category) {
+      case 'Football':
+        return Icons.sports_soccer;
+      case 'Basketball':
+        return Icons.sports_basketball;
+      case 'Cricket':
+        return Icons.sports_cricket;
+      case 'Tennis':
+        return Icons.sports_tennis;
+      case 'Badminton':
+        return Icons.sports_tennis_outlined;
+      case 'Fitness':
+        return Icons.fitness_center;
+      case 'Swimming':
+        return Icons.pool;
+      default:
+        return Icons.sports;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final statusColor = _statusColor;
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.bgCard,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: AppColors.bgSurface,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Icon(_categoryIcon, color: AppColors.orange, size: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        item.name,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    _StatusBadge(label: item.statusLabel, color: statusColor),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${item.brand}  •  ${item.sku}  •  ${item.location}',
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    _InfoPill(
+                      icon: Icons.inventory_2_outlined,
+                      label: 'Qty: ${item.qty}',
+                      color: statusColor,
+                    ),
+                    const SizedBox(width: 8),
+                    _InfoPill(
+                      icon: Icons.sell_outlined,
+                      label: '\$${item.price.toStringAsFixed(2)}',
+                      color: AppColors.orangeSoft,
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.bgSurface,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        item.category,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBadge extends StatelessWidget {
+  final String label;
+  final Color color;
+
+  const _StatusBadge({required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 10,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoPill extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _InfoPill({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: TextStyle(
+            color: color,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+}
