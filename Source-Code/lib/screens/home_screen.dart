@@ -60,6 +60,18 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  void _openSearch(BuildContext context, String query) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => InventoryScreen(
+          initialCategory: 'All',
+          title: 'Search Stock',
+          initialQuery: query,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final totalItems = InventoryData.items.length;
@@ -75,6 +87,8 @@ class HomeScreen extends StatelessWidget {
               _buildHeader(),
               const SizedBox(height: 22),
               _buildHeroCard(totalItems, inStock),
+              const SizedBox(height: 18),
+              _HomeSearchBar(onSearch: (q) => _openSearch(context, q)),
               const SizedBox(height: 24),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -415,6 +429,63 @@ class _CategoryCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _HomeSearchBar extends StatefulWidget {
+  final ValueChanged<String> onSearch;
+
+  const _HomeSearchBar({required this.onSearch});
+
+  @override
+  State<_HomeSearchBar> createState() => _HomeSearchBarState();
+}
+
+class _HomeSearchBarState extends State<_HomeSearchBar> {
+  final TextEditingController _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final q = _controller.text.trim();
+    if (q.isEmpty) return;
+    widget.onSearch(q);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Search Equipment',
+          style: TextStyle(
+            color: AppColors.textPrimary,
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          controller: _controller,
+          onSubmitted: (_) => _submit(),
+          textInputAction: TextInputAction.search,
+          style: const TextStyle(color: AppColors.textPrimary),
+          decoration: InputDecoration(
+            hintText: 'Search by name like bat, ball, shoes...',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: IconButton(
+              onPressed: _submit,
+              icon: const Icon(Icons.arrow_forward_rounded, color: AppColors.orange),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -8,12 +8,14 @@ class InventoryScreen extends StatefulWidget {
   final String initialCategory;
   final bool embedded;
   final String title;
+  final String initialQuery;
 
   const InventoryScreen({
     super.key,
     this.initialCategory = 'All',
     this.embedded = false,
     this.title = 'Equipment Stock',
+    this.initialQuery = '',
   });
   
 
@@ -33,6 +35,10 @@ class _InventoryScreenState extends State<InventoryScreen> {
     super.initState();
     if (widget.initialCategory.isNotEmpty) {
       _selectedCategory = widget.initialCategory;
+    }
+    if (widget.initialQuery.isNotEmpty) {
+      _query = widget.initialQuery;
+      _searchController.text = widget.initialQuery;
     }
   }
 
@@ -366,7 +372,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
       onChanged: (value) => setState(() => _query = value),
       style: const TextStyle(color: AppColors.textPrimary),
       decoration: InputDecoration(
-        hintText: 'Search by name, SKU, brand, location...',
+        hintText: 'Search by name (bat, ball, shoes...)',
         prefixIcon: const Icon(Icons.search),
         suffixIcon: _query.isNotEmpty
             ? IconButton(
