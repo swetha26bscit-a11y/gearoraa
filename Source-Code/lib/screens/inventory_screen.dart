@@ -716,8 +716,8 @@ class _EquipmentCard extends StatelessWidget {
                                 final booking = BookingService.reserve(item);
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
-                                    content: Text('${item.name} reserved (${booking.id})'),
-                                    backgroundColor: AppColors.bgCardHover,
+                                    content: Text('Booking successful! ${item.name} reserved (${booking.id}).'),
+                                    backgroundColor: const Color(0xFF166534),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );

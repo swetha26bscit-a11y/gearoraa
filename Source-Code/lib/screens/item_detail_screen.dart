@@ -271,8 +271,16 @@ class ItemDetailScreen extends StatelessWidget {
                                         borderRadius: BorderRadius.circular(16),
                                         side: const BorderSide(color: AppColors.border),
                                       ),
-                                      title: const Text('Equipment Reserved',
-                                          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
+                                      title: const Row(
+                                        children: [
+                                          Icon(Icons.check_circle, color: AppColors.inStock),
+                                          SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text('Booking Successful',
+                                                style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
+                                          ),
+                                        ],
+                                      ),
                                       content: Text(
                                         '${item.name}\nBooking ID: ${booking.id}\n\nYour equipment has been reserved successfully.',
                                         style: const TextStyle(color: AppColors.textSecondary, height: 1.5),
@@ -283,6 +291,13 @@ class ItemDetailScreen extends StatelessWidget {
                                           child: const Text('OK', style: TextStyle(color: AppColors.orange, fontWeight: FontWeight.w700)),
                                         ),
                                       ],
+                                    ),
+                                  );
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('Booking successful! ${item.name} reserved (${booking.id}).'),
+                                      backgroundColor: const Color(0xFF166534),
+                                      behavior: SnackBarBehavior.floating,
                                     ),
                                   );
                                 },
