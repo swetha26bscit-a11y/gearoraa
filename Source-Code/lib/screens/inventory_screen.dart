@@ -44,17 +44,23 @@ class _InventoryScreenState extends State<InventoryScreen> {
       _query = widget.initialQuery;
       _searchController.text = widget.initialQuery;
     }
+    InventoryData.items.addListener(_onInventoryChanged);
+  }
+
+  void _onInventoryChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
+    InventoryData.items.removeListener(_onInventoryChanged);
     _searchController.dispose();
     super.dispose();
   }
 
   List<Equipment> get _filteredItems {
     final q = _query.trim().toLowerCase();
-    final list = InventoryData.items.where((item) {
+    final list = InventoryData.items.value.where((item) {
       final matchesCategory =
           _selectedCategory == 'All' || item.category == _selectedCategory;
       final matchesQuery = q.isEmpty ||
@@ -84,12 +90,12 @@ class _InventoryScreenState extends State<InventoryScreen> {
   @override
   Widget build(BuildContext context) {
     final items = _filteredItems;
-    final total = InventoryData.items.length;
+    final total = InventoryData.items.value.length;
     final inStock =
-        InventoryData.items.where((e) => e.status == StockStatus.inStock).length;
+        InventoryData.items.value.where((e) => e.status == StockStatus.inStock).length;
     final lowStock =
-        InventoryData.items.where((e) => e.status == StockStatus.lowStock).length;
-    final outOfStock = InventoryData.items
+        InventoryData.items.value.where((e) => e.status == StockStatus.lowStock).length;
+    final outOfStock = InventoryData.items.value
         .where((e) => e.status == StockStatus.outOfStock)
         .length;
 

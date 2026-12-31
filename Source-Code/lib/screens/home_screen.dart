@@ -41,7 +41,7 @@ class HomeScreen extends StatelessWidget {
   ];
 
   int _countFor(String category) {
-    return InventoryData.items.where((e) => e.category == category).length;
+    return InventoryData.items.value.where((e) => e.category == category).length;
   }
 
   void _openCategory(BuildContext context, String category) {
@@ -74,14 +74,17 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totalItems = InventoryData.items.length;
-    final inStock = InventoryData.items.where((e) => e.qty > 0).length;
-
     return Scaffold(
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          child: Column(
+        child: ValueListenableBuilder<List<Equipment>>(
+          valueListenable: InventoryData.items,
+          builder: (context, items, _) {
+            final totalItems = items.length;
+            final inStock = items.where((e) => e.qty > 0).length;
+
+            return SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(),
@@ -162,6 +165,8 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
+        );
+          },
         ),
       ),
     );

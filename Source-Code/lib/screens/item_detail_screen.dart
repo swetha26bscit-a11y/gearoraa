@@ -373,7 +373,7 @@ class ItemDetailScreen extends StatelessWidget {
     );
   }
   Widget _buildRelatedItems(BuildContext context) {
-    final related = InventoryData.items
+    final related = InventoryData.items.value
         .where((e) => e.category == item.category && e.id != item.id)
         .toList();
 

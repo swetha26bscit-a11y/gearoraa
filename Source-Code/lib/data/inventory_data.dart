@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../models/equipment.dart';
 
 class InventoryData {
@@ -12,7 +14,38 @@ class InventoryData {
     'Swimming',
   ];
 
-  static const List<Equipment> items = [
+  static final ValueNotifier<List<Equipment>> items =
+      ValueNotifier<List<Equipment>>(List<Equipment>.from(_seedItems));
+
+  static int _nextId = 21;
+
+  static void addItem({
+    required String name,
+    required String category,
+    required String brand,
+    required String sku,
+    required String location,
+    required int qty,
+    required double price,
+    required String imageUrl,
+    required String description,
+  }) {
+    final item = Equipment(
+      id: _nextId++,
+      name: name,
+      sku: sku,
+      category: category,
+      brand: brand,
+      location: location,
+      qty: qty,
+      price: price,
+      imageUrl: imageUrl,
+      description: description,
+    );
+    items.value = [item, ...items.value];
+  }
+
+  static const List<Equipment> _seedItems = [
     Equipment(
       id: 1,
       name: 'Pro Match Football (Size 5)',
