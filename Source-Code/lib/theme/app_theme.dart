@@ -36,6 +36,13 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.bgDeep,
       fontFamily: 'Roboto',
+      pageTransitionsTheme: const PageTransitionsTheme(
+        builders: {
+          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        },
+      ),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.bgDeep,
         foregroundColor: AppColors.textPrimary,
