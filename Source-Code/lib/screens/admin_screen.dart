@@ -189,6 +189,38 @@ class _AdminScreenState extends State<AdminScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                ValueListenableBuilder(
+                  valueListenable: InventoryData.items,
+                  builder: (context, items, _) {
+                    final totalItems = items.length;
+                    final totalStock = items.fold<int>(0, (sum, e) => sum + e.qty);
+                    final outOfStock = items.where((e) => e.qty == 0).length;
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Admin Dashboard',
+                          style: TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(child: _DashStat(label: 'Total Items', value: '$totalItems', color: AppColors.orange)),
+                            const SizedBox(width: 10),
+                            Expanded(child: _DashStat(label: 'Total Stock', value: '$totalStock', color: AppColors.inStock)),
+                            const SizedBox(width: 10),
+                            Expanded(child: _DashStat(label: 'Out of Stock', value: '$outOfStock', color: AppColors.outOfStock)),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                ),
+                const SizedBox(height: 18),
                 Container(
                   width: double.infinity,
                   padding: const EdgeInsets.all(16),
@@ -451,6 +483,37 @@ class _AdminScreenState extends State<AdminScreen> {
       child: Text(
         text,
         style: const TextStyle(color: AppColors.textPrimary, fontSize: 13, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+class _DashStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+
+  const _DashStat({required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+      decoration: BoxDecoration(
+        color: AppColors.bgCard,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Text(value, style: TextStyle(color: color, fontSize: 22, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: AppColors.textSecondary, fontSize: 11, fontWeight: FontWeight.w600),
+          ),
+        ],
       ),
     );
   }
