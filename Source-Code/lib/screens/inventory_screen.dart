@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/inventory_data.dart';
 import '../models/equipment.dart';
+import '../services/booking_service.dart';
 import '../services/cart_service.dart';
 import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
@@ -705,46 +706,75 @@ class _EquipmentCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton.icon(
-                    onPressed: item.qty == 0
-                        ? null
-                        : () {
-                            CartService.add(item);
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('${item.name} added to cart'),
-                                backgroundColor: AppColors.bgCardHover,
-                                behavior: SnackBarBehavior.floating,
-                              ),
-                            );
-                          },
-                    icon: Icon(
-                      item.qty == 0 ? Icons.block : Icons.shopping_cart_outlined,
-                      size: 18,
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: item.qty == 0
+                            ? null
+                            : () {
+                                final booking = BookingService.reserve(item);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('${item.name} reserved (${booking.id})'),
+                                    backgroundColor: AppColors.bgCardHover,
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.orange,
+                          disabledForegroundColor: AppColors.textMuted,
+                          side: BorderSide(color: item.qty == 0 ? AppColors.border : AppColors.orange),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                        child: const Text('Book Now'),
+                      ),
                     ),
-                    label: Text(item.qty == 0 ? 'Out of Stock' : 'Buy'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.orange,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: const Color(0xFF3A1A1A),
-                      disabledForegroundColor: AppColors.outOfStock,
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(
-                          color: item.qty == 0
-                              ? AppColors.outOfStock.withValues(alpha: 0.5)
-                              : AppColors.orange,
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: item.qty == 0
+                            ? null
+                            : () {
+                                CartService.add(item);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('${item.name} added to cart'),
+                                    backgroundColor: AppColors.bgCardHover,
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              },
+                        icon: Icon(
+                          item.qty == 0 ? Icons.block : Icons.shopping_cart_outlined,
+                          size: 18,
+                        ),
+                        label: Text(item.qty == 0 ? 'Out of Stock' : 'Buy'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.orange,
+                          foregroundColor: Colors.white,
+                          disabledBackgroundColor: const Color(0xFF3A1A1A),
+                          disabledForegroundColor: AppColors.outOfStock,
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                            side: BorderSide(
+                              color: item.qty == 0
+                                  ? AppColors.outOfStock.withValues(alpha: 0.5)
+                                  : AppColors.orange,
+                            ),
+                          ),
+                          textStyle: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                      textStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
                     ),
-                  ),
+                  ],
                 ),
               ],
             ),

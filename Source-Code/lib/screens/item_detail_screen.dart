@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/inventory_data.dart';
 import '../models/equipment.dart';
+import '../services/booking_service.dart';
 import '../services/cart_service.dart';
 import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
@@ -254,45 +255,97 @@ class ItemDetailScreen extends StatelessWidget {
                   ),
 
                   const SizedBox(height: 22),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: isOut
-                          ? null
-                          : () {
-                              CartService.add(item);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('${item.name} added to cart'),
-                                  backgroundColor: AppColors.bgCardHover,
-                                  behavior: SnackBarBehavior.floating,
-                                ),
-                              );
-                            },
-                      icon: Icon(
-                        isOut ? Icons.block : Icons.shopping_cart_outlined,
-                      ),
-                      label: Text(isOut ? 'Out of Stock' : 'Buy Now'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.orange,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color(0xFF3A1A1A),
-                        disabledForegroundColor: AppColors.outOfStock,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: BorderSide(
-                            color: isOut
-                                ? AppColors.outOfStock.withValues(alpha: 0.5)
-                                : AppColors.orange,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: isOut
+                              ? null
+                              : () {
+                                  final booking = BookingService.reserve(item);
+                                  showDialog(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      backgroundColor: AppColors.bgCard,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                        side: const BorderSide(color: AppColors.border),
+                                      ),
+                                      title: const Text('Equipment Reserved',
+                                          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
+                                      content: Text(
+                                        '${item.name}\nBooking ID: ${booking.id}\n\nYour equipment has been reserved successfully.',
+                                        style: const TextStyle(color: AppColors.textSecondary, height: 1.5),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.of(ctx).pop(),
+                                          child: const Text('OK', style: TextStyle(color: AppColors.orange, fontWeight: FontWeight.w700)),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                          icon: const Icon(Icons.event_available_outlined),
+                          label: const Text('Book Now'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.orange,
+                            disabledForegroundColor: AppColors.textMuted,
+                            side: BorderSide(
+                              color: isOut ? AppColors.border : AppColors.orange,
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
-                        textStyle: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: isOut
+                              ? null
+                              : () {
+                                  CartService.add(item);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text('${item.name} added to cart'),
+                                      backgroundColor: AppColors.bgCardHover,
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                },
+                          icon: Icon(
+                            isOut ? Icons.block : Icons.shopping_cart_outlined,
+                          ),
+                          label: Text(isOut ? 'Out of Stock' : 'Buy Now'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.orange,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: const Color(0xFF3A1A1A),
+                            disabledForegroundColor: AppColors.outOfStock,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                              side: BorderSide(
+                                color: isOut
+                                    ? AppColors.outOfStock.withValues(alpha: 0.5)
+                                    : AppColors.orange,
+                              ),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: 28),
                   _buildRelatedItems(context),
