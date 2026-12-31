@@ -46,6 +46,62 @@ class _AdminScreenState extends State<AdminScreen> {
     super.dispose();
   }
 
+  Future<void> _editQuantity(int id, String name, int currentQty) async {
+    final controller = TextEditingController(text: currentQty.toString());
+    final newQty = await showDialog<int>(
+      context: context,
+      builder: (ctx) {
+        return AlertDialog(
+          backgroundColor: AppColors.bgCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AppColors.border),
+          ),
+          title: const Text('Edit Quantity', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(name, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(color: AppColors.textPrimary),
+                decoration: const InputDecoration(labelText: 'Quantity available'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+            ),
+            TextButton(
+              onPressed: () {
+                final v = int.tryParse(controller.text.trim());
+                if (v == null || v < 0) return;
+                Navigator.of(ctx).pop(v);
+              },
+              child: const Text('Save', style: TextStyle(color: AppColors.orange, fontWeight: FontWeight.w700)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (newQty == null) return;
+    InventoryData.updateQuantity(id, newQty);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Quantity updated to $newQty'),
+        backgroundColor: const Color(0xFF166534),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -273,6 +329,71 @@ class _AdminScreenState extends State<AdminScreen> {
                       textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
                     ),
                   ),
+                ),
+
+                const SizedBox(height: 28),
+                const Divider(color: AppColors.border),
+                const SizedBox(height: 16),
+                const Text(
+                  'Manage Stock (Edit Quantity)',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Update available quantity for existing equipment.',
+                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                ),
+                const SizedBox(height: 14),
+                ValueListenableBuilder(
+                  valueListenable: InventoryData.items,
+                  builder: (context, items, _) {
+                    return Column(
+                      children: items.map((item) {
+                        return Container(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.bgCard,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.border),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      item.name,
+                                      style: const TextStyle(
+                                        color: AppColors.textPrimary,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      '${item.category} • Qty: ${item.qty}',
+                                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TextButton.icon(
+                                onPressed: () => _editQuantity(item.id, item.name, item.qty),
+                                icon: const Icon(Icons.edit, size: 16, color: AppColors.orange),
+                                label: const Text('Edit Qty', style: TextStyle(color: AppColors.orange)),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                    );
+                  },
                 ),
               ],
             ),

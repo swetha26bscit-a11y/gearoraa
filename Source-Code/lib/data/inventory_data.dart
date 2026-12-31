@@ -45,6 +45,24 @@ class InventoryData {
     items.value = [item, ...items.value];
   }
 
+  static void updateQuantity(int id, int newQty) {
+    items.value = items.value.map((e) {
+      if (e.id != id) return e;
+      return Equipment(
+        id: e.id,
+        name: e.name,
+        sku: e.sku,
+        category: e.category,
+        brand: e.brand,
+        location: e.location,
+        qty: newQty,
+        price: e.price,
+        imageUrl: e.imageUrl,
+        description: e.description,
+      );
+    }).toList();
+  }
+
   static const List<Equipment> _seedItems = [
     Equipment(
       id: 1,
