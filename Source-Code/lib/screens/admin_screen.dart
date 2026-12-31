@@ -102,6 +102,43 @@ class _AdminScreenState extends State<AdminScreen> {
     );
   }
 
+  Future<void> _deleteItem(int id, String name) async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.bgCard,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        title: const Text('Delete Item', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w800)),
+        content: Text('Delete "$name"? This will remove it from the inventory.',
+            style: const TextStyle(color: AppColors.textSecondary)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Delete', style: TextStyle(color: AppColors.outOfStock, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+    InventoryData.deleteItem(id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('"$name" deleted'),
+        backgroundColor: const Color(0xFF7F1D1D),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
 
@@ -387,6 +424,11 @@ class _AdminScreenState extends State<AdminScreen> {
                                 onPressed: () => _editQuantity(item.id, item.name, item.qty),
                                 icon: const Icon(Icons.edit, size: 16, color: AppColors.orange),
                                 label: const Text('Edit Qty', style: TextStyle(color: AppColors.orange)),
+                              ),
+                              IconButton(
+                                onPressed: () => _deleteItem(item.id, item.name),
+                                icon: const Icon(Icons.delete_outline, color: AppColors.outOfStock),
+                                tooltip: 'Delete item',
                               ),
                             ],
                           ),

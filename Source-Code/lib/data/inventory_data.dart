@@ -63,6 +63,10 @@ class InventoryData {
     }).toList();
   }
 
+  static void deleteItem(int id) {
+    items.value = items.value.where((e) => e.id != id).toList();
+  }
+
   static const List<Equipment> _seedItems = [
     Equipment(
       id: 1,
