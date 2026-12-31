@@ -83,8 +83,12 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 6),
                 const Center(
                   child: Text(
-                    'Login to check sports equipment stock',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                    'Check Before you Go!',
+                    style: TextStyle(
+                      color: AppColors.orangeSoft,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 36),

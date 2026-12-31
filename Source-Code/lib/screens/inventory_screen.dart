@@ -349,11 +349,11 @@ class _InventoryScreenState extends State<InventoryScreen> {
               ),
               SizedBox(height: 2),
               Text(
-                'Sports Equipment Stock Checker',
+                'Check Before you Go!',
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: AppColors.orangeSoft,
                   fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ],
