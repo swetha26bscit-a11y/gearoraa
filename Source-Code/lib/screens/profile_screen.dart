@@ -7,6 +7,30 @@ import 'login_screen.dart';
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  static const List<_OrderItem> _orders = [
+    _OrderItem(
+      id: '#GR-1024',
+      itemName: 'Pro Match Football (Size 5)',
+      date: '12 Apr 2026',
+      status: 'Delivered',
+      price: 34.99,
+    ),
+    _OrderItem(
+      id: '#GR-1018',
+      itemName: 'Carbon Badminton Racket',
+      date: '05 Apr 2026',
+      status: 'Shipped',
+      price: 89.99,
+    ),
+    _OrderItem(
+      id: '#GR-1011',
+      itemName: 'Hex Rubber Dumbbell (10 kg)',
+      date: '28 Mar 2026',
+      status: 'Processing',
+      price: 38.00,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -16,6 +40,8 @@ class ProfileScreen extends StatelessWidget {
           builder: (context, user, _) {
             final name = user?.name ?? 'Gearora User';
             final mobile = user?.mobile ?? 'Not logged in';
+            const photoUrl = 'https://picsum.photos/seed/gearora-profile/200/200';
+
             return SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
               child: Column(
@@ -31,13 +57,15 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   const Text(
-                    'Manage your Gearora account',
+                    'Your account details and orders',
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                     ),
                   ),
                   const SizedBox(height: 20),
+
+                  // Profile card with photo + name
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
@@ -48,18 +76,27 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        Container(
-                          width: 64,
-                          height: 64,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [AppColors.orange, Color(0xFFEA580C)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(22),
+                          child: Image.network(
+                            photoUrl,
+                            width: 76,
+                            height: 76,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                width: 76,
+                                height: 76,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [AppColors.orange, Color(0xFFEA580C)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(22),
+                                ),
+                                child: const Icon(Icons.person, color: Colors.white, size: 36),
+                              );
+                            },
                           ),
-                          child: const Icon(Icons.person, color: Colors.white, size: 32),
                         ),
                         const SizedBox(width: 14),
                         Expanded(
@@ -70,7 +107,7 @@ class ProfileScreen extends StatelessWidget {
                                 name,
                                 style: const TextStyle(
                                   color: AppColors.textPrimary,
-                                  fontSize: 18,
+                                  fontSize: 20,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -82,68 +119,59 @@ class ProfileScreen extends StatelessWidget {
                                   fontSize: 13,
                                 ),
                               ),
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: const Color(0x1AF97316),
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: const Color(0x55F97316)),
+                                ),
+                                child: const Text(
+                                  'Gearora Member',
+                                  style: TextStyle(
+                                    color: AppColors.orangeSoft,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
                             ],
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0x1AF97316),
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: const Color(0x55F97316)),
-                          ),
-                          child: const Text(
-                            'Active',
-                            style: TextStyle(
-                              color: AppColors.orangeSoft,
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  const Text(
-                    'Account',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+
+                  const SizedBox(height: 24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'My Orders',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        '${_orders.length} orders',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 12),
+                  ..._orders.map((order) => Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: _OrderCard(order: order),
+                      )),
+
                   const SizedBox(height: 10),
-                  const _ProfileTile(
-                    icon: Icons.shopping_bag_outlined,
-                    title: 'My Orders',
-                    subtitle: 'Track and view your orders',
-                  ),
-                  const SizedBox(height: 10),
-                  const _ProfileTile(
-                    icon: Icons.favorite_border_rounded,
-                    title: 'Wishlist',
-                    subtitle: 'Saved sports equipment',
-                  ),
-                  const SizedBox(height: 10),
-                  const _ProfileTile(
-                    icon: Icons.location_on_outlined,
-                    title: 'Store Location',
-                    subtitle: 'Find nearby Gearora stores',
-                  ),
-                  const SizedBox(height: 10),
-                  const _ProfileTile(
-                    icon: Icons.settings_outlined,
-                    title: 'Settings',
-                    subtitle: 'App preferences and notifications',
-                  ),
-                  const SizedBox(height: 10),
-                  const _ProfileTile(
-                    icon: Icons.help_outline_rounded,
-                    title: 'Help & Support',
-                    subtitle: 'FAQs and contact support',
-                  ),
-                  const SizedBox(height: 20),
                   SizedBox(
                     width: double.infinity,
                     child: OutlinedButton.icon(
@@ -176,19 +204,41 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-class _ProfileTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
+class _OrderItem {
+  final String id;
+  final String itemName;
+  final String date;
+  final String status;
+  final double price;
 
-  const _ProfileTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
+  const _OrderItem({
+    required this.id,
+    required this.itemName,
+    required this.date,
+    required this.status,
+    required this.price,
   });
+}
+
+class _OrderCard extends StatelessWidget {
+  final _OrderItem order;
+
+  const _OrderCard({required this.order});
+
+  Color get _statusColor {
+    switch (order.status) {
+      case 'Delivered':
+        return AppColors.inStock;
+      case 'Shipped':
+        return AppColors.orange;
+      default:
+        return AppColors.lowStock;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final color = _statusColor;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -199,13 +249,13 @@ class _ProfileTile extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
               color: AppColors.bgSurface,
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: AppColors.orange, size: 22),
+            child: const Icon(Icons.shopping_bag_outlined, color: AppColors.orange),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -213,25 +263,47 @@ class _ProfileTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  order.itemName,
                   style: const TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 4),
                 Text(
-                  subtitle,
-                  style: const TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
+                  '${order.id}  •  ${order.date}',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '\$${order.price.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  color: AppColors.textPrimary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  order.status,
+                  style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.w700),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
