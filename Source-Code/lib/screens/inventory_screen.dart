@@ -666,6 +666,47 @@ class _EquipmentCard extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: item.qty == 0
+                        ? null
+                        : () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('${item.name} added to cart'),
+                                backgroundColor: AppColors.bgCardHover,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                    icon: Icon(
+                      item.qty == 0 ? Icons.block : Icons.shopping_cart_outlined,
+                      size: 18,
+                    ),
+                    label: Text(item.qty == 0 ? 'Out of Stock' : 'Buy'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.orange,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: const Color(0xFF3A1A1A),
+                      disabledForegroundColor: AppColors.outOfStock,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        side: BorderSide(
+                          color: item.qty == 0
+                              ? AppColors.outOfStock.withValues(alpha: 0.5)
+                              : AppColors.orange,
+                        ),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
