@@ -26,6 +26,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   String _selectedCategory = 'All';
   String _query = '';
   String _statusFilter = 'all'; // all | inStock
+  String _sortBy = 'default'; // default | priceLow | priceHigh
 
   @override
   void initState() {
@@ -43,7 +44,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
 
   List<Equipment> get _filteredItems {
     final q = _query.trim().toLowerCase();
-    return InventoryData.items.where((item) {
+    final list = InventoryData.items.where((item) {
       final matchesCategory =
           _selectedCategory == 'All' || item.category == _selectedCategory;
       final matchesQuery = q.isEmpty ||
@@ -56,6 +57,18 @@ class _InventoryScreenState extends State<InventoryScreen> {
           _statusFilter == 'all' || item.status == StockStatus.inStock;
       return matchesCategory && matchesQuery && matchesStatus;
     }).toList();
+
+    switch (_sortBy) {
+      case 'priceLow':
+        list.sort((a, b) => a.price.compareTo(b.price));
+        break;
+      case 'priceHigh':
+        list.sort((a, b) => b.price.compareTo(a.price));
+        break;
+      default:
+        break;
+    }
+    return list;
   }
 
   @override
@@ -103,62 +116,111 @@ class _InventoryScreenState extends State<InventoryScreen> {
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                child: Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Filter:',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    FilterChip(
-                      label: const Text('In Stock only'),
-                      selected: _statusFilter == 'inStock',
-                      onSelected: (selected) {
-                        setState(() {
-                          _statusFilter = selected ? 'inStock' : 'all';
-                        });
-                      },
-                      showCheckmark: false,
-                      avatar: Icon(
-                        Icons.check_circle,
-                        size: 16,
-                        color: _statusFilter == 'inStock'
-                            ? Colors.white
-                            : AppColors.inStock,
-                      ),
-                      labelStyle: TextStyle(
-                        color: _statusFilter == 'inStock'
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                      ),
-                      backgroundColor: AppColors.bgSurface,
-                      selectedColor: AppColors.inStock,
-                      side: BorderSide(
-                        color: _statusFilter == 'inStock'
-                            ? AppColors.inStock
-                            : AppColors.border,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                    if (_statusFilter == 'inStock') ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        'Showing in-stock items',
-                        style: TextStyle(
-                          color: AppColors.inStock.withValues(alpha: 0.9),
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                    Row(
+                      children: [
+                        const Text(
+                          'Filter:',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 10),
+                        FilterChip(
+                          label: const Text('In Stock only'),
+                          selected: _statusFilter == 'inStock',
+                          onSelected: (selected) {
+                            setState(() {
+                              _statusFilter = selected ? 'inStock' : 'all';
+                            });
+                          },
+                          showCheckmark: false,
+                          avatar: Icon(
+                            Icons.check_circle,
+                            size: 16,
+                            color: _statusFilter == 'inStock'
+                                ? Colors.white
+                                : AppColors.inStock,
+                          ),
+                          labelStyle: TextStyle(
+                            color: _statusFilter == 'inStock'
+                                ? Colors.white
+                                : AppColors.textSecondary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                          backgroundColor: AppColors.bgSurface,
+                          selectedColor: AppColors.inStock,
+                          side: BorderSide(
+                            color: _statusFilter == 'inStock'
+                                ? AppColors.inStock
+                                : AppColors.border,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        const Text(
+                          'Sort by:',
+                          style: TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.bgSurface,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppColors.border),
+                            ),
+                            child: DropdownButtonHideUnderline(
+                              child: DropdownButton<String>(
+                                value: _sortBy,
+                                isExpanded: true,
+                                dropdownColor: AppColors.bgCard,
+                                iconEnabledColor: AppColors.orange,
+                                style: const TextStyle(
+                                  color: AppColors.textPrimary,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                items: const [
+                                  DropdownMenuItem(
+                                    value: 'default',
+                                    child: Text('Default'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'priceLow',
+                                    child: Text('Price: Low to High'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'priceHigh',
+                                    child: Text('Price: High to Low'),
+                                  ),
+                                ],
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  setState(() => _sortBy = value);
+                                },
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
