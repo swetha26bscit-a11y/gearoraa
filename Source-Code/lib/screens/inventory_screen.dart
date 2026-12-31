@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../data/inventory_data.dart';
 import '../models/equipment.dart';
+import '../services/cart_service.dart';
 import '../services/favorites_service.dart';
 import '../theme/app_theme.dart';
 import 'item_detail_screen.dart';
@@ -710,6 +711,7 @@ class _EquipmentCard extends StatelessWidget {
                     onPressed: item.qty == 0
                         ? null
                         : () {
+                            CartService.add(item);
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text('${item.name} added to cart'),
