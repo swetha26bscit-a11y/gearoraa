@@ -6,8 +6,15 @@ import '../theme/app_theme.dart';
 
 class InventoryScreen extends StatefulWidget {
   final String initialCategory;
+  final bool embedded;
+  final String title;
 
-  const InventoryScreen({super.key, this.initialCategory = 'All'});
+  const InventoryScreen({
+    super.key,
+    this.initialCategory = 'All',
+    this.embedded = false,
+    this.title = 'Equipment Stock',
+  });
   
 
   @override
@@ -136,7 +143,7 @@ class _InventoryScreenState extends State<InventoryScreen> {
   }
 
   Widget _buildHeader() {
-    final canPop = Navigator.of(context).canPop();
+    final canPop = !widget.embedded && Navigator.of(context).canPop();
     return Row(
       children: [
         if (canPop) ...[

@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gearora/app.dart';
 
 void main() {
-  testWidgets('Gearora home page renders categories', (tester) async {
+  testWidgets('Gearora app renders home with bottom navigation', (tester) async {
     await tester.pumpWidget(const GearoraApp());
 
     expect(find.text('Gearora'), findsOneWidget);
@@ -13,6 +13,11 @@ void main() {
     expect(find.text('Badminton'), findsOneWidget);
     expect(find.text('Basketball'), findsOneWidget);
     expect(find.text('Gym'), findsOneWidget);
-    expect(find.text('View All Stock'), findsOneWidget);
+
+    // Bottom navigation
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Search'), findsOneWidget);
+    expect(find.text('Cart'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
   });
 }
