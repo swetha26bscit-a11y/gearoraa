@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../data/inventory_data.dart';
 import '../models/equipment.dart';
 import '../theme/app_theme.dart';
+import 'item_detail_screen.dart';
 
 class InventoryScreen extends StatefulWidget {
   final String initialCategory;
@@ -266,7 +267,17 @@ class _InventoryScreenState extends State<InventoryScreen> {
                   itemCount: items.length,
                   separatorBuilder: (_, __) => const SizedBox(height: 12),
                   itemBuilder: (context, index) {
-                    return _EquipmentCard(item: items[index]);
+                    final item = items[index];
+                    return GestureDetector(
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => ItemDetailScreen(item: item),
+                          ),
+                        );
+                      },
+                      child: _EquipmentCard(item: item),
+                    );
                   },
                 ),
               ),

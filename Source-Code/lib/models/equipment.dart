@@ -8,6 +8,7 @@ class Equipment {
   final int qty;
   final double price;
   final String imageUrl;
+  final String description;
 
   const Equipment({
     required this.id,
@@ -19,6 +20,7 @@ class Equipment {
     required this.qty,
     required this.price,
     required this.imageUrl,
+    required this.description,
   });
 
   String get statusLabel {

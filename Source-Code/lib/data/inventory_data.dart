@@ -23,6 +23,7 @@ class InventoryData {
       qty: 18,
       price: 34.99,
       imageUrl: 'https://picsum.photos/seed/gearora-football/300/300',
+      description: 'Official size 5 match football with durable stitched panels for consistent flight and control on grass or turf.',
     ),
     Equipment(
       id: 2,
@@ -34,6 +35,7 @@ class InventoryData {
       qty: 4,
       price: 42.50,
       imageUrl: 'https://picsum.photos/seed/gearora-gloves/300/300',
+      description: 'High-grip goalkeeper gloves with cushioned palm padding and adjustable wrist strap for secure saves.',
     ),
     Equipment(
       id: 3,
@@ -45,6 +47,7 @@ class InventoryData {
       qty: 14,
       price: 49.99,
       imageUrl: 'https://picsum.photos/seed/gearora-basketball/300/300',
+      description: 'Composite leather basketball designed for indoor courts with excellent grip and soft feel.',
     ),
     Equipment(
       id: 4,
@@ -56,6 +59,7 @@ class InventoryData {
       qty: 0,
       price: 65.00,
       imageUrl: 'https://picsum.photos/seed/gearora-rim/300/300',
+      description: 'Durable steel basketball rim with weather-resistant net, suitable for outdoor and indoor setups.',
     ),
     Equipment(
       id: 5,
@@ -67,6 +71,7 @@ class InventoryData {
       qty: 7,
       price: 149.00,
       imageUrl: 'https://picsum.photos/seed/gearora-bat/300/300',
+      description: 'Premium English willow cricket bat with balanced pickup, thick edges, and comfortable grip for powerful shots.',
     ),
     Equipment(
       id: 6,
@@ -78,6 +83,7 @@ class InventoryData {
       qty: 3,
       price: 18.99,
       imageUrl: 'https://picsum.photos/seed/gearora-cricketball/300/300',
+      description: 'Hand-stitched leather cricket ball built for match play with consistent bounce and seam.',
     ),
     Equipment(
       id: 7,
@@ -89,6 +95,7 @@ class InventoryData {
       qty: 11,
       price: 119.00,
       imageUrl: 'https://picsum.photos/seed/gearora-racket/300/300',
+      description: 'Lightweight graphite tennis racket offering power and control with a comfortable, vibration-reducing handle.',
     ),
     Equipment(
       id: 8,
@@ -100,6 +107,7 @@ class InventoryData {
       qty: 26,
       price: 6.49,
       imageUrl: 'https://picsum.photos/seed/gearora-tennisballs/300/300',
+      description: 'Pack of 3 pressurized tennis balls with reliable bounce for practice and match sessions.',
     ),
     Equipment(
       id: 9,
@@ -111,6 +119,7 @@ class InventoryData {
       qty: 9,
       price: 89.99,
       imageUrl: 'https://picsum.photos/seed/gearora-badminton/300/300',
+      description: 'Carbon-fiber badminton racket with fast swing speed and strong tension support for smashes and drops.',
     ),
     Equipment(
       id: 10,
@@ -122,6 +131,7 @@ class InventoryData {
       qty: 2,
       price: 24.99,
       imageUrl: 'https://picsum.photos/seed/gearora-shuttle/300/300',
+      description: 'Premium feather shuttlecocks offering stable flight and accurate trajectory for competitive play.',
     ),
     Equipment(
       id: 11,
@@ -133,6 +143,7 @@ class InventoryData {
       qty: 16,
       price: 38.00,
       imageUrl: 'https://picsum.photos/seed/gearora-dumbbell/300/300',
+      description: '10 kg hex rubber dumbbell with anti-roll design and knurled grip for safe strength training.',
     ),
     Equipment(
       id: 12,
@@ -144,6 +155,7 @@ class InventoryData {
       qty: 0,
       price: 22.00,
       imageUrl: 'https://picsum.photos/seed/gearora-yogamat/300/300',
+      description: '6 mm anti-slip yoga mat providing cushioned support and stable grip for yoga, stretching, and workouts.',
     ),
     Equipment(
       id: 13,
@@ -155,6 +167,7 @@ class InventoryData {
       qty: 21,
       price: 19.99,
       imageUrl: 'https://picsum.photos/seed/gearora-goggles/300/300',
+      description: 'Anti-fog swim goggles with UV protection and leak-resistant seal for clear underwater vision.',
     ),
     Equipment(
       id: 14,
@@ -166,6 +179,7 @@ class InventoryData {
       qty: 4,
       price: 11.50,
       imageUrl: 'https://picsum.photos/seed/gearora-swimcap/300/300',
+      description: 'Durable silicone swim cap designed for a snug fit, reduced drag, and long-lasting comfort.',
     ),
     Equipment(
       id: 15,
@@ -177,6 +191,7 @@ class InventoryData {
       qty: 12,
       price: 54.99,
       imageUrl: 'https://picsum.photos/seed/gearora-pads/300/300',
+      description: 'Lightweight batting pads with high-density foam protection and comfortable straps for match safety.',
     ),
     Equipment(
       id: 16,
@@ -188,6 +203,7 @@ class InventoryData {
       qty: 30,
       price: 14.99,
       imageUrl: 'https://picsum.photos/seed/gearora-cones/300/300',
+      description: 'Set of 20 bright training cones for dribbling drills, agility practice, and field marking.',
     ),
     Equipment(
       id: 17,
@@ -199,6 +215,7 @@ class InventoryData {
       qty: 6,
       price: 16.50,
       imageUrl: 'https://picsum.photos/seed/gearora-dribble/300/300',
+      description: 'Training goggles that block downward vision to help players improve dribbling and court awareness.',
     ),
     Equipment(
       id: 18,
@@ -210,6 +227,7 @@ class InventoryData {
       qty: 5,
       price: 44.00,
       imageUrl: 'https://picsum.photos/seed/gearora-net/300/300',
+      description: 'Portable badminton net with easy setup, sturdy frame, and carry-friendly design for indoor or outdoor play.',
     ),
     Equipment(
       id: 19,
@@ -221,6 +239,7 @@ class InventoryData {
       qty: 8,
       price: 79.99,
       imageUrl: 'https://picsum.photos/seed/gearora-kettlebell/300/300',
+      description: 'Adjustable 12 kg kettlebell with ergonomic handle for swings, squats, and full-body strength workouts.',
     ),
     Equipment(
       id: 20,
@@ -232,6 +251,7 @@ class InventoryData {
       qty: 0,
       price: 21.99,
       imageUrl: 'https://picsum.photos/seed/gearora-bands/300/300',
+      description: 'Set of 5 resistance bands with varying tension levels for mobility, warm-ups, and strength training.',
     ),
   ];
 }
